@@ -1,0 +1,11 @@
+---
+interface Props {
+	date: Date;
+}
+
+// frontmatter 的日期是 UTC 午夜，直接取 ISO 字串的日期部分，不受時區影響
+const { date } = Astro.props;
+const iso = date.toISOString();
+---
+
+<time datetime={iso}>{iso.slice(0, 10)}</time>

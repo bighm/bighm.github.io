@@ -1,0 +1,27 @@
+---
+import PostList from '../../components/PostList.astro';
+import { type Tag, TAGS } from '../../consts';
+import Page from '../../layouts/Page.astro';
+import { getPosts } from '../../utils/posts';
+
+/**
+ * 四個標籤各產生一頁 /tags/<標籤>/，沒有文章的標籤也會產生
+ * @author scott
+ * @lastModified 2026-12-10 by scott
+ * @returns {Array<{ params: { tag: Tag } }>} 路由清單
+ */
+export function getStaticPaths() {
+	return TAGS.map((tag) => ({ params: { tag } }));
+}
+
+const tag = Astro.params.tag as Tag;
+const posts = (await getPosts()).filter((post) => post.data.tags.includes(tag));
+---
+
+<Page title={`#${tag}`} description={`「${tag}」分類的文章`}>
+	<div class="container">
+		<h1>#{tag}</h1>
+		<p class="muted"><a href="/tags/">← 所有標籤</a></p>
+		{posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">這個分類還沒有文章。</p>}
+	</div>
+</Page>

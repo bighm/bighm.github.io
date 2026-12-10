@@ -1,0 +1,45 @@
+---
+// 全站共用外框。Astro 頁面直接用 <Page title=...>；
+// Markdown 頁面（例如 src/pages/about.md）在 frontmatter 寫 layout 指到這裡，會自動加上標題與 .prose 排版。
+import type { ImageMetadata } from 'astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+interface Props {
+	title?: string;
+	description?: string;
+	image?: ImageMetadata;
+	ogType?: 'website' | 'article';
+	frontmatter?: { title?: string; description?: string };
+}
+
+const { frontmatter, image, ogType } = Astro.props;
+const title = Astro.props.title ?? frontmatter?.title;
+const description = Astro.props.description ?? frontmatter?.description ?? SITE_DESCRIPTION;
+const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+---
+
+<!doctype html>
+<html lang="zh-TW">
+	<head>
+		<BaseHead title={pageTitle} description={description} image={image} ogType={ogType} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			{
+				frontmatter ? (
+					<article class="container prose">
+						<h1>{title}</h1>
+						<slot />
+					</article>
+				) : (
+					<slot />
+				)
+			}
+		</main>
+		<Footer />
+	</body>
+</html>

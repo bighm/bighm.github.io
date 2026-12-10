@@ -1,0 +1,33 @@
+---
+import PostList from '../components/PostList.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import Page from '../layouts/Page.astro';
+import { getPosts } from '../utils/posts';
+
+const posts = await getPosts();
+const pinned = posts.filter((post) => post.data.pinned);
+const latest = posts.filter((post) => !post.data.pinned);
+---
+
+<Page>
+	<div class="container">
+		<section class="intro">
+			<h1>{SITE_TITLE}</h1>
+			<p>{SITE_DESCRIPTION}</p>
+		</section>
+
+		{
+			pinned.length > 0 && (
+				<section class="pinned" aria-labelledby="pinned-title">
+					<h2 id="pinned-title" class="section-title">置頂</h2>
+					<PostList posts={pinned} />
+				</section>
+			)
+		}
+
+		<section aria-labelledby="latest-title">
+			<h2 id="latest-title" class="section-title">最新文章</h2>
+			{latest.length > 0 ? <PostList posts={latest} /> : <p class="muted">還沒有其他文章。</p>}
+		</section>
+	</div>
+</Page>

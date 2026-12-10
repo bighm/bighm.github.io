@@ -1,0 +1,27 @@
+---
+import { TAGS } from '../../consts';
+import Page from '../../layouts/Page.astro';
+import { getPosts } from '../../utils/posts';
+
+const posts = await getPosts();
+const tagCounts = TAGS.map((tag) => ({
+	tag,
+	count: posts.filter((post) => post.data.tags.includes(tag)).length,
+}));
+---
+
+<Page title="標籤" description="所有文章分類">
+	<div class="container">
+		<h1>標籤</h1>
+		<ul class="tag-index">
+			{
+				tagCounts.map(({ tag, count }) => (
+					<li>
+						<a href={`/tags/${tag}/`}>#{tag}</a>
+						<span class="muted">{count} 篇</span>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</Page>

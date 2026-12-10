@@ -1,0 +1,505 @@
+/*
+ * 全站樣式（只有這一個檔案）。
+ * 深淺色跟著系統設定（prefers-color-scheme）切換。
+ * 字型只用系統字型，不載入網路字型。
+ */
+
+/* ---------- 色彩與基本變數 ---------- */
+:root {
+	--bg: #ffffff;
+	--fg: #1f2328;
+	--muted: #59636e;
+	--border: #d1d9e0;
+	--surface: #f6f8fa;
+	--accent: #0969da;
+	--inline-code-bg: rgba(175, 184, 193, 0.28);
+	--notice-bg: #fff8c5;
+
+	--font-sans:
+		system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei',
+		sans-serif;
+	--font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace;
+
+	/* 內文寬度（含左右留白），約一行 38–40 個中文字 */
+	--content-width: 44rem;
+	--gutter: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #0d1117;
+		--fg: #e6edf3;
+		--muted: #9198a1;
+		--border: #3d444d;
+		--surface: #151b23;
+		--accent: #4493f8;
+		--inline-code-bg: rgba(101, 108, 118, 0.35);
+		--notice-bg: #3b2e0a;
+	}
+}
+
+/* ---------- 基本元素 ---------- */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	font-size: 17px;
+	line-height: 1.75;
+	color: var(--fg);
+	background: var(--bg);
+	overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+	line-height: 1.35;
+	margin: 0 0 0.6em;
+}
+h1 {
+	font-size: 1.9rem;
+}
+h2 {
+	font-size: 1.5rem;
+}
+h3 {
+	font-size: 1.2rem;
+}
+
+a {
+	color: var(--accent);
+	text-underline-offset: 0.2em;
+}
+
+hr {
+	border: none;
+	border-top: 1px solid var(--border);
+	margin: 2.5em 0;
+}
+
+.container {
+	width: 100%;
+	max-width: var(--content-width);
+	margin: 0 auto;
+	padding: 0 var(--gutter);
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.sr-only {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* ---------- 頁首、頁尾 ---------- */
+.site-header {
+	border-bottom: 1px solid var(--border);
+}
+.site-header-inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	padding-top: 0.75rem;
+	padding-bottom: 0.75rem;
+}
+.site-title {
+	font-weight: 700;
+	color: var(--fg);
+	text-decoration: none;
+}
+.site-header ul {
+	display: flex;
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.site-header nav a {
+	color: var(--muted);
+	text-decoration: none;
+}
+.site-header nav a:hover,
+.site-header nav a[aria-current='page'] {
+	color: var(--fg);
+}
+.site-header nav a[aria-current='page'] {
+	font-weight: 600;
+}
+
+main {
+	padding: 2rem 0 4rem;
+}
+
+.site-footer {
+	border-top: 1px solid var(--border);
+	padding: 1.5rem 0 2.5rem;
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+.site-footer a {
+	color: inherit;
+}
+
+/* ---------- 文章列表、標籤 ---------- */
+.intro {
+	margin-bottom: 2.5rem;
+}
+.intro h1 {
+	margin-bottom: 0.25rem;
+}
+.intro p {
+	margin: 0;
+	color: var(--muted);
+}
+
+.section-title {
+	font-size: 0.875rem;
+	letter-spacing: 0.08em;
+	color: var(--muted);
+	border-bottom: 1px solid var(--border);
+	padding-bottom: 0.4rem;
+}
+
+.pinned {
+	margin-bottom: 2.5rem;
+}
+
+.post-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.post-list > li {
+	padding: 1rem 0 1.25rem;
+}
+.post-list > li + li {
+	border-top: 1px dashed var(--border);
+}
+.post-list-title {
+	font-size: 1.2rem;
+	margin: 0 0 0.25rem;
+}
+.post-list-title a {
+	color: var(--fg);
+	text-decoration: none;
+}
+.post-list-title a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+}
+.post-list-desc {
+	margin: 0.4rem 0 0;
+	color: var(--muted);
+}
+
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.9rem;
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+.tag-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.6rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.tag-list a {
+	text-decoration: none;
+}
+.tag-list a:hover {
+	text-decoration: underline;
+}
+
+.tag-index {
+	padding: 0;
+	list-style: none;
+}
+.tag-index li {
+	display: flex;
+	justify-content: space-between;
+	padding: 0.6rem 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.badge {
+	display: inline-block;
+	margin-left: 0.5rem;
+	padding: 0 0.45em;
+	font-size: 0.75rem;
+	font-weight: 400;
+	vertical-align: middle;
+	border: 1px solid currentColor;
+	border-radius: 4px;
+	color: var(--muted);
+}
+
+/* ---------- 文章頁 ---------- */
+.post-header {
+	margin-bottom: 2rem;
+}
+.post-header h1 {
+	margin-bottom: 0.4rem;
+}
+.post-header .cover {
+	display: block;
+	margin-top: 1.5rem;
+	width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+.draft-notice {
+	display: inline-block;
+	margin: 0 0 0.75rem;
+	padding: 0.1rem 0.6rem;
+	font-size: 0.875rem;
+	background: var(--notice-bg);
+	border-radius: 4px;
+}
+
+.post-body {
+	max-width: var(--content-width);
+	margin: 0 auto;
+	padding: 0 var(--gutter);
+}
+
+/* 目錄：窄螢幕放在文章開頭，寬螢幕放在右側並跟著捲動 */
+.toc {
+	margin-bottom: 2rem;
+	padding: 0.75rem 1rem;
+	font-size: 0.9rem;
+	line-height: 1.6;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+}
+.toc summary {
+	font-weight: 600;
+	cursor: pointer;
+}
+.toc ol {
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.toc li {
+	margin: 0.2rem 0;
+}
+.toc .toc-depth-3 {
+	padding-left: 1em;
+}
+.toc a {
+	color: var(--muted);
+	text-decoration: none;
+}
+.toc a:hover {
+	color: var(--accent);
+}
+
+@media (min-width: 1200px) {
+	.post-body {
+		display: grid;
+		grid-template-columns: 1fr minmax(0, var(--content-width)) 1fr;
+		max-width: none;
+		padding: 0;
+	}
+	.post-body > .prose {
+		grid-column: 2;
+		grid-row: 1;
+		padding: 0 var(--gutter);
+	}
+	.post-body > .toc {
+		grid-column: 3;
+		grid-row: 1;
+		align-self: start;
+		position: sticky;
+		top: 1.5rem;
+		max-width: 17rem;
+		max-height: calc(100vh - 3rem);
+		overflow-y: auto;
+		margin: 0 0 0 1rem;
+		background: none;
+		border: none;
+		border-left: 1px solid var(--border);
+		border-radius: 0;
+	}
+}
+
+/* ---------- 文章內文 (.prose) ---------- */
+.prose {
+	min-width: 0;
+}
+.prose > :first-child {
+	margin-top: 0;
+}
+.prose h2 {
+	margin-top: 2.2em;
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--border);
+}
+.prose h3 {
+	margin-top: 1.8em;
+}
+.prose h2,
+.prose h3,
+.prose h4 {
+	scroll-margin-top: 1rem;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose table,
+.prose .code-block {
+	margin: 0 0 1.25em;
+}
+.prose li + li,
+.prose li > ul,
+.prose li > ol {
+	margin-top: 0.3em;
+}
+.prose ul,
+.prose ol {
+	padding-left: 1.5em;
+}
+.prose blockquote {
+	padding: 0.25em 1em;
+	color: var(--muted);
+	border-left: 4px solid var(--border);
+}
+.prose blockquote > :last-child {
+	margin-bottom: 0;
+}
+
+/* 圖片：不超過內文寬度，手機自動縮放 */
+.prose img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 0 auto;
+	border-radius: 6px;
+}
+
+/* 表格：有框線，太寬時表格本身左右捲動，不撐開版面 */
+.prose table {
+	display: block;
+	width: max-content;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: 0.925em;
+	line-height: 1.6;
+}
+.prose th,
+.prose td {
+	padding: 0.45em 0.8em;
+	border: 1px solid var(--border);
+	vertical-align: top;
+}
+.prose th {
+	background: var(--surface);
+	text-align: left;
+	white-space: nowrap;
+}
+
+/* 行內程式碼：有底色，和內文區分 */
+code {
+	font-family: var(--font-mono);
+	font-size: 0.875em;
+}
+:not(pre) > code {
+	padding: 0.15em 0.4em;
+	background: var(--inline-code-bg);
+	border-radius: 4px;
+	overflow-wrap: anywhere;
+}
+
+/* ---------- 程式碼區塊 ---------- */
+/* 結構（由 astro.config.mjs 的 Shiki 轉換器產生）：
+   div.code-block > div.code-header (span.code-lang + button.code-copy) + pre.astro-code > code */
+.code-block {
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	overflow: hidden;
+}
+.code-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0.2rem 0.5rem 0.2rem 0.9rem;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	color: var(--muted);
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+}
+.code-copy {
+	padding: 0.15rem 0.6rem;
+	font: inherit;
+	color: inherit;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	cursor: pointer;
+}
+.code-copy:hover {
+	color: var(--fg);
+}
+.astro-code {
+	margin: 0;
+	padding: 0.9rem 1rem;
+	font-size: 0.875rem;
+	line-height: 1.6;
+	/* 長的程式碼行左右捲動，不換行、不撐開版面 */
+	overflow-x: auto;
+	tab-size: 4;
+}
+
+/* Shiki 雙主題：系統深色模式時改用深色主題的顏色 */
+@media (prefers-color-scheme: dark) {
+	.astro-code,
+	.astro-code span {
+		color: var(--shiki-dark) !important;
+		background-color: var(--shiki-dark-bg) !important;
+		font-style: var(--shiki-dark-font-style) !important;
+		font-weight: var(--shiki-dark-font-weight) !important;
+		text-decoration: var(--shiki-dark-text-decoration) !important;
+	}
+}
+
+@media (max-width: 600px) {
+	body {
+		font-size: 16px;
+	}
+	h1 {
+		font-size: 1.6rem;
+	}
+	main {
+		padding-top: 1.5rem;
+	}
+}

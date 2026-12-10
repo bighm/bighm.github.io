@@ -1,0 +1,42 @@
+---
+import { SITE_TITLE } from '../consts';
+
+const path = Astro.url.pathname;
+const links = [
+	{ href: '/', label: '文章' },
+	{ href: '/tags/', label: '標籤' },
+	{ href: '/about/', label: '關於我' },
+];
+
+/**
+ * 判斷導覽連結是否為目前所在頁面（文章頁算在「文章」底下）
+ * @author scott
+ * @lastModified 2026-12-10 by scott
+ * @param {string} href 導覽連結
+ * @returns {boolean} 是否為目前頁面
+ */
+function isActive(href: string): boolean {
+	if (href === '/') return path === '/' || path.startsWith('/blog/');
+	return path.startsWith(href);
+}
+---
+
+<header class="site-header">
+	<div class="container site-header-inner">
+		<a class="site-title" href="/">{SITE_TITLE}</a>
+		<nav aria-label="主選單">
+			<ul>
+				{
+					links.map((link) => (
+						<li>
+							<a href={link.href} aria-current={isActive(link.href) ? 'page' : undefined}>
+								{link.label}
+							</a>
+						</li>
+					))
+				}
+				<li><a href="/rss.xml">RSS</a></li>
+			</ul>
+		</nav>
+	</div>
+</header>

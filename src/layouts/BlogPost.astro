@@ -1,0 +1,78 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import TagList from '../components/TagList.astro';
+import Page from './Page.astro';
+
+interface Props {
+	post: CollectionEntry<'blog'>;
+	headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, tags, cover, draft } = post.data;
+
+// 目錄：h2／h3 合計 3 個以上才顯示，短文不需要
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocItems.length >= 3;
+---
+
+<Page title={title} description={description} image={cover} ogType="article">
+	<header class="container post-header">
+		{draft && <p class="draft-notice">草稿：只有 npm run dev 看得到，正式網站不會出現</p>}
+		<h1>{title}</h1>
+		<div class="meta">
+			<span>發布 <FormattedDate date={pubDate} /></span>
+			{updatedDate && <span>更新 <FormattedDate date={updatedDate} /></span>}
+			<TagList tags={tags} />
+		</div>
+		{cover && <Image class="cover" src={cover} alt="" width={1200} />}
+	</header>
+	<div class="post-body">
+		{
+			showToc && (
+				<aside class="toc" aria-label="目錄">
+					<details open>
+						<summary>目錄</summary>
+						<ol>
+							{tocItems.map((h) => (
+								<li class={`toc-depth-${h.depth}`}>
+									<a href={`#${h.slug}`}>{h.text}</a>
+								</li>
+							))}
+						</ol>
+					</details>
+				</aside>
+			)
+		}
+		<article class="prose">
+			<slot />
+		</article>
+	</div>
+</Page>
+
+<script>
+	/**
+	 * 程式碼區塊的「複製」按鈕（按鈕本身由 astro.config.mjs 的 Shiki 轉換器在建置時產生）
+	 * @author scott
+	 * @lastModified 2026-12-10 by scott
+	 * @param {MouseEvent} event 點擊事件
+	 * @returns {Promise<void>}
+	 */
+	async function onCopyClick(event: MouseEvent): Promise<void> {
+		const button = (event.target as Element | null)?.closest<HTMLButtonElement>('.code-copy');
+		const code = button?.closest('.code-block')?.querySelector('pre code');
+		if (!button || !code) return;
+		try {
+			await navigator.clipboard.writeText(code.textContent ?? '');
+			button.textContent = '已複製';
+		} catch {
+			button.textContent = '複製失敗';
+		}
+		setTimeout(() => (button.textContent = '複製'), 1500);
+	}
+
+	document.addEventListener('click', onCopyClick);
+</script>
