@@ -20,8 +20,11 @@ const posts = (await getPosts()).filter((post) => post.data.tags.includes(tag));
 
 <Page title={`#${tag}`} description={`「${tag}」分類的文章`}>
 	<div class="container">
-		<h1>#{tag}</h1>
-		<p class="muted"><a href="/tags/">← 所有標籤</a></p>
-		{posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">這個分類還沒有文章。</p>}
+		<p class="mono-meta"><a href="/tags/">← 所有標籤</a></p>
+		<h1 class="page-title">#{tag}</h1>
+		<section aria-labelledby="tag-posts-title">
+			<h2 id="tag-posts-title" class="section-title">{posts.length} 篇文章</h2>
+			{posts.length > 0 ? <PostList posts={posts} /> : <p class="empty">這個分類還沒有文章</p>}
+		</section>
 	</div>
 </Page>

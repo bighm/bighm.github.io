@@ -4,58 +4,119 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from '../components/FormattedDate.astro';
 import TagList from '../components/TagList.astro';
+import { readingMinutes } from '../utils/reading-time';
 import Page from './Page.astro';
 
 interface Props {
 	post: CollectionEntry<'blog'>;
 	headings: MarkdownHeading[];
+	prev?: CollectionEntry<'blog'>;
+	next?: CollectionEntry<'blog'>;
 }
 
-const { post, headings } = Astro.props;
+const { post, headings, prev, next } = Astro.props;
 const { title, description, pubDate, updatedDate, tags, cover, draft } = post.data;
+const minutes = readingMinutes(post.body);
 
-// 目錄：h2／h3 合計 3 個以上才顯示，短文不需要
-const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
-const showToc = tocItems.length >= 3;
+// 目錄：h2 編號清單，h3 縮排在對應的 h2 底下；兩個以上 h2 才顯示
+type TocItem = MarkdownHeading & { children: MarkdownHeading[] };
+const toc: TocItem[] = [];
+for (const h of headings) {
+	if (h.depth === 2) toc.push({ ...h, children: [] });
+	else if (h.depth === 3 && toc.length > 0) toc[toc.length - 1].children.push(h);
+}
+const showToc = toc.length >= 2;
 ---
 
 <Page title={title} description={description} image={cover} ogType="article">
-	<header class="container post-header">
-		{draft && <p class="draft-notice">草稿：只有 npm run dev 看得到，正式網站不會出現</p>}
-		<h1>{title}</h1>
-		<div class="meta">
-			<span>發布 <FormattedDate date={pubDate} /></span>
-			{updatedDate && <span>更新 <FormattedDate date={updatedDate} /></span>}
-			<TagList tags={tags} />
-		</div>
-		{cover && <Image class="cover" src={cover} alt="" width={1200} />}
-	</header>
-	<div class="post-body">
+	<article class="container post">
+		<header class="post-header">
+			{draft && <p class="draft-notice">草稿：只有 npm run dev 看得到，正式網站不會出現</p>}
+			<p class="mono-meta">
+				<FormattedDate date={pubDate} />
+				{
+					tags.map((tag) => (
+						<>
+							<span aria-hidden="true">·</span>
+							<a class="meta-tag" href={`/tags/${tag}/`}>
+								#{tag}
+							</a>
+						</>
+					))
+				}
+				<span aria-hidden="true">·</span>
+				<span>約 {minutes} 分鐘</span>
+			</p>
+			<h1 class="post-title">{title}</h1>
+			<p class="post-desc">{description}</p>
+			{
+				updatedDate && (
+					<p class="mono-meta post-updated">
+						更新於 <FormattedDate date={updatedDate} />
+					</p>
+				)
+			}
+			{cover && <Image class="cover" src={cover} alt="" width={1200} />}
+		</header>
+
 		{
 			showToc && (
-				<aside class="toc" aria-label="目錄">
-					<details open>
-						<summary>目錄</summary>
-						<ol>
-							{tocItems.map((h) => (
-								<li class={`toc-depth-${h.depth}`}>
-									<a href={`#${h.slug}`}>{h.text}</a>
-								</li>
-							))}
-						</ol>
-					</details>
-				</aside>
+				<nav class="toc" aria-labelledby="toc-title">
+					<p id="toc-title" class="toc-title">
+						目錄
+					</p>
+					<ol>
+						{toc.map((h) => (
+							<li>
+								<a href={`#${h.slug}`}>{h.text}</a>
+								{h.children.length > 0 && (
+									<ul>
+										{h.children.map((c) => (
+											<li>
+												<a href={`#${c.slug}`}>{c.text}</a>
+											</li>
+										))}
+									</ul>
+								)}
+							</li>
+						))}
+					</ol>
+				</nav>
 			)
 		}
-		<article class="prose">
+
+		<div class="prose">
 			<slot />
-		</article>
-	</div>
+		</div>
+
+		<footer class="post-footer">
+			<TagList tags={tags} />
+			{
+				(prev || next) && (
+					<nav class="post-nav" aria-label="上一篇與下一篇">
+						{prev && (
+							<a class="post-nav-card post-nav-prev" href={`/blog/${prev.id}/`}>
+								<span class="post-nav-label">← 上一篇</span>
+								<span class="post-nav-title">{prev.data.title}</span>
+							</a>
+						)}
+						{next && (
+							<a class="post-nav-card post-nav-next" href={`/blog/${next.id}/`}>
+								<span class="post-nav-label">下一篇 →</span>
+								<span class="post-nav-title">{next.data.title}</span>
+							</a>
+						)}
+					</nav>
+				)
+			}
+		</footer>
+	</article>
 </Page>
 
 <script>
 	/**
-	 * 程式碼區塊的「複製」按鈕（按鈕本身由 astro.config.mjs 的 Shiki 轉換器在建置時產生）
+	 * 程式碼區塊的「複製」按鈕（按鈕本身由 astro.config.mjs 的 Shiki 轉換器在建置時產生）。
+	 * 只複製 <pre><code> 的內容，不含標題列的檔名或語言名稱。
 	 * @author scott
 	 * @lastModified 2026-12-10 by scott
 	 * @param {MouseEvent} event 點擊事件
@@ -71,7 +132,7 @@ const showToc = tocItems.length >= 3;
 		} catch {
 			button.textContent = '複製失敗';
 		}
-		setTimeout(() => (button.textContent = '複製'), 1500);
+		setTimeout(() => (button.textContent = '複製'), 2000);
 	}
 
 	document.addEventListener('click', onCopyClick);

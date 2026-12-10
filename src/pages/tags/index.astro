@@ -12,13 +12,13 @@ const tagCounts = TAGS.map((tag) => ({
 
 <Page title="標籤" description="所有文章分類">
 	<div class="container">
-		<h1>標籤</h1>
+		<h1 class="page-title">標籤</h1>
 		<ul class="tag-index">
 			{
 				tagCounts.map(({ tag, count }) => (
 					<li>
 						<a href={`/tags/${tag}/`}>#{tag}</a>
-						<span class="muted">{count} 篇</span>
+						<span class="mono-meta">{count} 篇</span>
 					</li>
 				))
 			}

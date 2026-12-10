@@ -1,19 +1,23 @@
 ---
+// 標籤膠囊按鈕：首頁分類列、文章結尾
 import type { Tag } from '../consts';
 
 interface Props {
-	tags: Tag[];
+	tags: readonly Tag[];
+	label?: string;
 }
 
-const { tags } = Astro.props;
+const { tags, label = '標籤' } = Astro.props;
 ---
 
 {
 	tags.length > 0 && (
-		<ul class="tag-list">
+		<ul class="pill-list" aria-label={label}>
 			{tags.map((tag) => (
 				<li>
-					<a href={`/tags/${tag}/`}>#{tag}</a>
+					<a class="pill" href={`/tags/${tag}/`}>
+						{tag}
+					</a>
 				</li>
 			))}
 		</ul>

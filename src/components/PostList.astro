@@ -1,7 +1,7 @@
 ---
+// 文章列表：首頁與標籤頁共用
 import type { CollectionEntry } from 'astro:content';
 import FormattedDate from './FormattedDate.astro';
-import TagList from './TagList.astro';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
@@ -14,14 +14,18 @@ const { posts } = Astro.props;
 	{
 		posts.map((post) => (
 			<li>
+				<p class="mono-meta">
+					<FormattedDate date={post.data.pubDate} />
+					{post.data.tags.map((tag) => (
+						<a class="meta-tag" href={`/tags/${tag}/`}>
+							#{tag}
+						</a>
+					))}
+				</p>
 				<h3 class="post-list-title">
 					<a href={`/blog/${post.id}/`}>{post.data.title}</a>
 					{post.data.draft && <span class="badge">草稿</span>}
 				</h3>
-				<div class="meta">
-					<FormattedDate date={post.data.pubDate} />
-					<TagList tags={post.data.tags} />
-				</div>
 				<p class="post-list-desc">{post.data.description}</p>
 			</li>
 		))

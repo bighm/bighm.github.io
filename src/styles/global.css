@@ -1,41 +1,35 @@
 /*
- * 全站樣式（只有這一個檔案）。
- * 深淺色跟著系統設定（prefers-color-scheme）切換。
- * 字型只用系統字型，不載入網路字型。
+ * 全站樣式（只有這一個檔案）。暖色版面：米白底、暖色文字、磚橘點綴。
+ * 顏色一律用下面的 CSS 變數，元件裡不直接寫色碼。
+ * 目前只有淺色；要加深色模式時，在 @media (prefers-color-scheme: dark) 補一組同名變數即可。
+ * 所有文字／底色組合都符合 WCAG AA（4.5:1），新增顏色時請一併檢查。
  */
 
-/* ---------- 色彩與基本變數 ---------- */
+/* ---------- 色票與基本變數 ---------- */
 :root {
-	--bg: #ffffff;
-	--fg: #1f2328;
-	--muted: #59636e;
-	--border: #d1d9e0;
-	--surface: #f6f8fa;
-	--accent: #0969da;
-	--inline-code-bg: rgba(175, 184, 193, 0.28);
-	--notice-bg: #fff8c5;
+	--bg: #f7f5f0; /* 頁面底色 */
+	--surface: #efebe1; /* 置頂卡片、目錄、程式碼標題列、表格標題列 */
+	--code-bg: #f3f0e8; /* 程式碼區塊內文 */
+	--inline-code-bg: #ebe6da; /* 行內程式碼 */
+	--text: #1c1b19; /* 主要文字、標題 */
+	--muted: #5f5b53; /* 日期、摘要、頁尾 */
+	--border: #d9d4c7; /* 主要分隔線、外框 */
+	--border-soft: #e6e0d3; /* 列表項目、表格列之間 */
+	--accent: #b3400b; /* 連結、目前頁面、標籤 */
+	--accent-hover: #8a3108; /* 連結 hover */
+	--callout-bg: #f6e7dc; /* 「AI 在這裡」提示框 */
+	--callout-border: #e8c4ab;
+	--warning-bg: #fbeaea; /* 「注意」提示框 */
+	--warning-border: #e3b5b5;
+	--warning-title: #9b2c2c;
 
 	--font-sans:
-		system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei',
-		sans-serif;
-	--font-mono: ui-monospace, SFMono-Regular, 'Cascadia Mono', Consolas, Menlo, monospace;
+		system-ui, -apple-system, 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+	--font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
 
-	/* 內文寬度（含左右留白），約一行 38–40 個中文字 */
-	--content-width: 44rem;
-	--gutter: 1.25rem;
-}
-
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg: #0d1117;
-		--fg: #e6edf3;
-		--muted: #9198a1;
-		--border: #3d444d;
-		--surface: #151b23;
-		--accent: #4493f8;
-		--inline-code-bg: rgba(101, 108, 118, 0.35);
-		--notice-bg: #3b2e0a;
-	}
+	--content-width: 760px;
+	--gutter: 24px;
+	--radius: 8px;
 }
 
 /* ---------- 基本元素 ---------- */
@@ -53,9 +47,9 @@ html {
 body {
 	margin: 0;
 	font-family: var(--font-sans);
-	font-size: 17px;
+	font-size: 16px;
 	line-height: 1.75;
-	color: var(--fg);
+	color: var(--text);
 	background: var(--bg);
 	overflow-wrap: break-word;
 }
@@ -64,48 +58,69 @@ h1,
 h2,
 h3,
 h4 {
+	margin: 0;
 	line-height: 1.35;
-	margin: 0 0 0.6em;
+	font-weight: 700;
 }
-h1 {
-	font-size: 1.9rem;
-}
-h2 {
-	font-size: 1.5rem;
-}
-h3 {
-	font-size: 1.2rem;
+
+p {
+	margin: 0;
 }
 
 a {
 	color: var(--accent);
+	text-decoration: none;
+}
+a:hover {
+	color: var(--accent-hover);
+	text-decoration: underline;
 	text-underline-offset: 0.2em;
 }
-
-hr {
-	border: none;
-	border-top: 1px solid var(--border);
-	margin: 2.5em 0;
+a:focus-visible,
+button:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
 }
 
 .container {
 	width: 100%;
-	max-width: var(--content-width);
+	max-width: calc(var(--content-width) + var(--gutter) * 2);
 	margin: 0 auto;
 	padding: 0 var(--gutter);
 }
 
-.muted {
+/* 日期、標籤、閱讀時間等資訊列：等寬字 13px */
+.mono-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 8px;
+	font-family: var(--font-mono);
+	font-size: 13px;
 	color: var(--muted);
 }
 
-.sr-only {
-	position: absolute !important;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+.badge {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 0 6px;
+	font-family: var(--font-mono);
+	font-size: 12px;
+	font-weight: 500;
+	vertical-align: middle;
+	color: var(--muted);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+}
+
+.empty {
+	padding: 24px 0;
+	color: var(--muted);
+}
+
+.page-title {
+	margin: 8px 0 24px;
+	font-size: 34px;
 }
 
 /* ---------- 頁首、頁尾 ---------- */
@@ -117,280 +132,381 @@ hr {
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.25rem 1rem;
-	padding-top: 0.75rem;
-	padding-bottom: 0.75rem;
+	gap: 4px 24px;
+	padding-top: 16px;
+	padding-bottom: 16px;
 }
-.site-title {
+.brand {
+	font-size: 17px;
 	font-weight: 700;
-	color: var(--fg);
+	color: var(--text);
+}
+.brand:hover {
+	color: var(--text);
 	text-decoration: none;
 }
-.site-header ul {
+.brand-dot {
+	color: var(--accent);
+}
+.site-nav {
 	display: flex;
-	gap: 1rem;
+	flex-wrap: wrap;
+	gap: 4px 20px;
 	margin: 0;
 	padding: 0;
 	list-style: none;
+	font-size: 15px;
 }
-.site-header nav a {
+.site-nav a {
 	color: var(--muted);
-	text-decoration: none;
 }
-.site-header nav a:hover,
-.site-header nav a[aria-current='page'] {
-	color: var(--fg);
+.site-nav a:hover {
+	color: var(--accent-hover);
 }
-.site-header nav a[aria-current='page'] {
-	font-weight: 600;
+.site-nav a[aria-current='page'] {
+	color: var(--accent);
+	font-weight: 500;
 }
 
 main {
-	padding: 2rem 0 4rem;
+	padding: 48px 0 64px;
 }
 
 .site-footer {
 	border-top: 1px solid var(--border);
-	padding: 1.5rem 0 2.5rem;
+	font-size: 14px;
 	color: var(--muted);
-	font-size: 0.875rem;
+}
+.site-footer-inner {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding-top: 24px;
+	padding-bottom: 40px;
 }
 .site-footer a {
-	color: inherit;
+	color: var(--muted);
+}
+.site-footer a:hover {
+	color: var(--accent-hover);
 }
 
-/* ---------- 文章列表、標籤 ---------- */
+/* ---------- 首頁 ---------- */
 .intro {
-	margin-bottom: 2.5rem;
+	margin-bottom: 40px;
 }
 .intro h1 {
-	margin-bottom: 0.25rem;
+	font-size: 36px;
 }
-.intro p {
-	margin: 0;
+.intro-sub {
+	margin-top: 8px;
+	font-size: 18px;
 	color: var(--muted);
+}
+.intro-keywords {
+	margin-top: 12px;
+	font-family: var(--font-mono);
+	font-size: 13px;
+	color: var(--muted);
+}
+
+/* 置頂卡片：整張可點（標題連結的 ::after 撐滿卡片） */
+.pinned-card {
+	position: relative;
+	margin-bottom: 32px;
+	padding: 24px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.pinned-card:hover {
+	border-color: var(--accent);
+}
+.pinned-label {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	color: var(--accent);
+}
+.pinned-title {
+	margin-top: 8px;
+	font-size: 22px;
+}
+.pinned-title a {
+	color: var(--text);
+}
+.pinned-title a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: var(--radius);
+}
+.pinned-card:hover .pinned-title a {
+	color: var(--accent-hover);
+}
+.pinned-desc {
+	margin-top: 8px;
+	font-size: 15px;
+	color: var(--muted);
+}
+
+/* 標籤膠囊 */
+.pill-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0 0 40px;
+	padding: 0;
+	list-style: none;
+}
+.pill {
+	display: inline-block;
+	padding: 4px 14px;
+	font-size: 14px;
+	line-height: 1.5;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+}
+.pill:hover {
+	border-color: var(--accent);
+	text-decoration: none;
 }
 
 .section-title {
-	font-size: 0.875rem;
+	padding-bottom: 8px;
+	font-size: 14px;
+	font-weight: 500;
 	letter-spacing: 0.08em;
 	color: var(--muted);
 	border-bottom: 1px solid var(--border);
-	padding-bottom: 0.4rem;
 }
 
-.pinned {
-	margin-bottom: 2.5rem;
-}
-
+/* ---------- 文章列表 ---------- */
 .post-list {
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 .post-list > li {
-	padding: 1rem 0 1.25rem;
+	padding: 24px 0;
 }
 .post-list > li + li {
-	border-top: 1px dashed var(--border);
+	border-top: 1px solid var(--border-soft);
 }
 .post-list-title {
-	font-size: 1.2rem;
-	margin: 0 0 0.25rem;
+	margin-top: 6px;
+	font-size: 20px;
 }
 .post-list-title a {
-	color: var(--fg);
-	text-decoration: none;
+	color: var(--text);
 }
 .post-list-title a:hover {
-	color: var(--accent);
-	text-decoration: underline;
+	color: var(--accent-hover);
 }
 .post-list-desc {
-	margin: 0.4rem 0 0;
+	margin-top: 6px;
+	font-size: 15px;
 	color: var(--muted);
 }
-
-.meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.25rem 0.9rem;
-	color: var(--muted);
-	font-size: 0.875rem;
-}
-
-.tag-list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 0.6rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-.tag-list a {
-	text-decoration: none;
-}
-.tag-list a:hover {
-	text-decoration: underline;
+.meta-tag {
+	color: var(--accent);
 }
 
 .tag-index {
+	margin: 0;
 	padding: 0;
 	list-style: none;
+	border-top: 1px solid var(--border);
 }
 .tag-index li {
 	display: flex;
+	align-items: baseline;
 	justify-content: space-between;
-	padding: 0.6rem 0;
-	border-bottom: 1px solid var(--border);
-}
-
-.badge {
-	display: inline-block;
-	margin-left: 0.5rem;
-	padding: 0 0.45em;
-	font-size: 0.75rem;
-	font-weight: 400;
-	vertical-align: middle;
-	border: 1px solid currentColor;
-	border-radius: 4px;
-	color: var(--muted);
+	padding: 14px 0;
+	border-bottom: 1px solid var(--border-soft);
 }
 
 /* ---------- 文章頁 ---------- */
 .post-header {
-	margin-bottom: 2rem;
+	margin-bottom: 32px;
 }
-.post-header h1 {
-	margin-bottom: 0.4rem;
+.draft-notice {
+	display: inline-block;
+	margin-bottom: 12px;
+	padding: 2px 10px;
+	font-size: 14px;
+	color: var(--warning-title);
+	background: var(--warning-bg);
+	border: 1px solid var(--warning-border);
+	border-radius: 4px;
+}
+.post-title {
+	margin-top: 12px;
+	font-size: 34px;
+	line-height: 1.35;
+}
+.post-desc {
+	margin-top: 12px;
+	font-size: 18px;
+	color: var(--muted);
+}
+.post-updated {
+	margin-top: 8px;
 }
 .post-header .cover {
 	display: block;
-	margin-top: 1.5rem;
 	width: 100%;
 	height: auto;
-	border-radius: 8px;
+	margin-top: 24px;
+	border-radius: var(--radius);
 }
 
-.draft-notice {
-	display: inline-block;
-	margin: 0 0 0.75rem;
-	padding: 0.1rem 0.6rem;
-	font-size: 0.875rem;
-	background: var(--notice-bg);
-	border-radius: 4px;
-}
-
-.post-body {
-	max-width: var(--content-width);
-	margin: 0 auto;
-	padding: 0 var(--gutter);
-}
-
-/* 目錄：窄螢幕放在文章開頭，寬螢幕放在右側並跟著捲動 */
+/* 目錄 */
 .toc {
-	margin-bottom: 2rem;
-	padding: 0.75rem 1rem;
-	font-size: 0.9rem;
-	line-height: 1.6;
+	margin-bottom: 40px;
+	padding: 20px 24px;
 	background: var(--surface);
 	border: 1px solid var(--border);
-	border-radius: 8px;
+	border-radius: var(--radius);
 }
-.toc summary {
-	font-weight: 600;
-	cursor: pointer;
+.toc-title {
+	font-family: var(--font-mono);
+	font-size: 12px;
+	letter-spacing: 0.08em;
+	color: var(--muted);
 }
 .toc ol {
-	margin: 0.5rem 0 0;
-	padding: 0;
+	margin: 8px 0 0;
+	padding-left: 1.5em;
+	font-size: 15px;
+	line-height: 1.7;
+}
+.toc ol > li::marker {
+	font-family: var(--font-mono);
+	font-size: 13px;
+	color: var(--muted);
+}
+.toc ul {
+	margin: 2px 0 4px;
+	padding-left: 1.25em;
 	list-style: none;
-}
-.toc li {
-	margin: 0.2rem 0;
-}
-.toc .toc-depth-3 {
-	padding-left: 1em;
+	font-size: 14px;
 }
 .toc a {
-	color: var(--muted);
-	text-decoration: none;
+	color: var(--text);
 }
 .toc a:hover {
-	color: var(--accent);
+	color: var(--accent-hover);
 }
 
-@media (min-width: 1200px) {
-	.post-body {
-		display: grid;
-		grid-template-columns: 1fr minmax(0, var(--content-width)) 1fr;
-		max-width: none;
-		padding: 0;
-	}
-	.post-body > .prose {
-		grid-column: 2;
-		grid-row: 1;
-		padding: 0 var(--gutter);
-	}
-	.post-body > .toc {
-		grid-column: 3;
-		grid-row: 1;
-		align-self: start;
-		position: sticky;
-		top: 1.5rem;
-		max-width: 17rem;
-		max-height: calc(100vh - 3rem);
-		overflow-y: auto;
-		margin: 0 0 0 1rem;
-		background: none;
-		border: none;
-		border-left: 1px solid var(--border);
-		border-radius: 0;
-	}
+/* 文章結尾：標籤膠囊、上一篇／下一篇 */
+.post-footer {
+	margin-top: 56px;
+	padding-top: 32px;
+	border-top: 1px solid var(--border);
+}
+.post-footer .pill-list {
+	margin-bottom: 32px;
+}
+.post-nav {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+.post-nav-card {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 16px 20px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.post-nav-card:hover {
+	border-color: var(--accent);
+	text-decoration: none;
+}
+.post-nav-next {
+	grid-column: 2;
+	text-align: right;
+}
+.post-nav-label {
+	font-family: var(--font-mono);
+	font-size: 13px;
+	color: var(--muted);
+}
+.post-nav-title {
+	font-weight: 700;
+	color: var(--text);
+}
+.post-nav-card:hover .post-nav-title {
+	color: var(--accent-hover);
 }
 
 /* ---------- 文章內文 (.prose) ---------- */
 .prose {
-	min-width: 0;
+	font-size: 17px;
+	line-height: 1.8;
 }
 .prose > :first-child {
 	margin-top: 0;
-}
-.prose h2 {
-	margin-top: 2.2em;
-	padding-bottom: 0.3em;
-	border-bottom: 1px solid var(--border);
-}
-.prose h3 {
-	margin-top: 1.8em;
-}
-.prose h2,
-.prose h3,
-.prose h4 {
-	scroll-margin-top: 1rem;
 }
 .prose p,
 .prose ul,
 .prose ol,
 .prose blockquote,
-.prose table,
-.prose .code-block {
-	margin: 0 0 1.25em;
+.prose .code-block,
+.prose .table-wrap,
+.prose .callout,
+.prose img {
+	margin: 0 0 24px;
 }
-.prose li + li,
-.prose li > ul,
-.prose li > ol {
-	margin-top: 0.3em;
+.prose h2 {
+	margin: 48px 0 20px;
+	padding-bottom: 8px;
+	font-size: 24px;
+	border-bottom: 1px solid var(--border);
+	scroll-margin-top: 16px;
+}
+.prose h3 {
+	margin: 32px 0 12px;
+	font-size: 20px;
+	scroll-margin-top: 16px;
+}
+.prose h4 {
+	margin: 24px 0 8px;
+	font-size: 17px;
+}
+.prose a {
+	text-decoration: underline;
+	text-decoration-color: var(--callout-border);
+	text-underline-offset: 0.2em;
+}
+.prose a:hover {
+	text-decoration-color: currentColor;
 }
 .prose ul,
 .prose ol {
 	padding-left: 1.5em;
 }
+.prose li + li,
+.prose li > ul,
+.prose li > ol {
+	margin-top: 4px;
+}
+.prose li > ul,
+.prose li > ol {
+	margin-bottom: 0;
+}
+.prose hr {
+	margin: 40px 0;
+	border: none;
+	border-top: 1px solid var(--border);
+}
+
+/* 一般引用：左右縮排、次要文字色 */
 .prose blockquote {
-	padding: 0.25em 1em;
+	padding: 0 24px;
 	color: var(--muted);
-	border-left: 4px solid var(--border);
 }
 .prose blockquote > :last-child {
 	margin-bottom: 0;
@@ -401,105 +517,180 @@ main {
 	display: block;
 	max-width: 100%;
 	height: auto;
-	margin: 0 auto;
-	border-radius: 6px;
+	margin-left: auto;
+	margin-right: auto;
+	border-radius: var(--radius);
 }
 
-/* 表格：有框線，太寬時表格本身左右捲動，不撐開版面 */
-.prose table {
-	display: block;
-	width: max-content;
-	max-width: 100%;
-	overflow-x: auto;
-	border-collapse: collapse;
-	font-size: 0.925em;
-	line-height: 1.6;
-}
-.prose th,
-.prose td {
-	padding: 0.45em 0.8em;
-	border: 1px solid var(--border);
-	vertical-align: top;
-}
-.prose th {
-	background: var(--surface);
-	text-align: left;
-	white-space: nowrap;
-}
-
-/* 行內程式碼：有底色，和內文區分 */
+/* ---------- 行內程式碼 ---------- */
 code {
 	font-family: var(--font-mono);
-	font-size: 0.875em;
 }
 :not(pre) > code {
-	padding: 0.15em 0.4em;
+	padding: 0.1em 6px;
+	font-size: 0.88em; /* 內文 17px 時約 15px */
 	background: var(--inline-code-bg);
 	border-radius: 4px;
 	overflow-wrap: anywhere;
 }
+h1 code,
+h2 code,
+h3 code {
+	font-size: 0.85em;
+	font-weight: 500;
+}
 
 /* ---------- 程式碼區塊 ---------- */
 /* 結構（由 astro.config.mjs 的 Shiki 轉換器產生）：
-   div.code-block > div.code-header (span.code-lang + button.code-copy) + pre.astro-code > code */
+   div.code-block > div.code-header (span.code-title|code-lang + button.code-copy) + pre.astro-code > code */
 .code-block {
 	border: 1px solid var(--border);
-	border-radius: 8px;
+	border-radius: var(--radius);
 	overflow: hidden;
 }
 .code-header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 0.2rem 0.5rem 0.2rem 0.9rem;
-	font-family: var(--font-mono);
-	font-size: 0.75rem;
-	color: var(--muted);
+	gap: 12px;
+	padding: 6px 8px 6px 16px;
 	background: var(--surface);
 	border-bottom: 1px solid var(--border);
 }
+.code-title,
+.code-lang {
+	min-width: 0;
+	overflow: hidden;
+	font-family: var(--font-mono);
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--muted);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
 .code-copy {
-	padding: 0.15rem 0.6rem;
-	font: inherit;
-	color: inherit;
-	background: transparent;
+	flex: none;
+	min-height: 28px;
+	padding: 0 12px;
+	font-family: var(--font-sans);
+	font-size: 12px;
+	color: var(--text);
+	background: var(--bg);
 	border: 1px solid var(--border);
-	border-radius: 4px;
+	border-radius: 6px;
 	cursor: pointer;
 }
 .code-copy:hover {
-	color: var(--fg);
+	border-color: var(--accent);
 }
 .astro-code {
 	margin: 0;
-	padding: 0.9rem 1rem;
-	font-size: 0.875rem;
-	line-height: 1.6;
-	/* 長的程式碼行左右捲動，不換行、不撐開版面 */
+	padding: 16px;
+	font-family: var(--font-mono);
+	font-size: 14px;
+	line-height: 1.7;
+	background-color: var(--code-bg) !important;
+	/* 長的程式碼行水平捲動，不換行、不撐開版面 */
 	overflow-x: auto;
 	tab-size: 4;
 }
-
-/* Shiki 雙主題：系統深色模式時改用深色主題的顏色 */
-@media (prefers-color-scheme: dark) {
-	.astro-code,
-	.astro-code span {
-		color: var(--shiki-dark) !important;
-		background-color: var(--shiki-dark-bg) !important;
-		font-style: var(--shiki-dark-font-style) !important;
-		font-weight: var(--shiki-dark-font-weight) !important;
-		text-decoration: var(--shiki-dark-text-decoration) !important;
-	}
+.astro-code code {
+	font-size: inherit;
 }
 
+/* ---------- 表格 ---------- */
+.table-wrap {
+	overflow-x: auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+.table-wrap table {
+	/* 欄寬依內容決定（短欄位不會被擠成一字一行），至少 520px 且填滿容器；超出就在容器內捲動 */
+	width: max-content;
+	min-width: max(520px, 100%);
+	border-collapse: collapse;
+	font-size: 15px;
+	line-height: 1.6;
+}
+.table-wrap th,
+.table-wrap td {
+	max-width: 20em; /* 很長的儲存格才換行 */
+	padding: 10px 16px;
+	text-align: left;
+	vertical-align: top;
+}
+.table-wrap th {
+	font-weight: 500;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+}
+.table-wrap tbody tr + tr td {
+	border-top: 1px solid var(--border-soft);
+}
+
+/* ---------- 提示框：> [!AI] / > [!NOTE] / > [!WARNING] ---------- */
+.callout {
+	padding: 16px 20px;
+	font-size: 16px;
+	line-height: 1.75;
+	background: var(--callout-bg);
+	border: 1px solid var(--callout-border);
+	border-radius: var(--radius);
+}
+.callout-title {
+	margin-bottom: 6px !important;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--accent-hover);
+}
+.callout > :last-child {
+	margin-bottom: 0;
+}
+.callout p,
+.callout ul,
+.callout ol {
+	margin-bottom: 12px;
+}
+.callout-note {
+	background: var(--surface);
+	border-color: var(--border);
+}
+.callout-note .callout-title {
+	color: var(--muted);
+}
+.callout-warning {
+	background: var(--warning-bg);
+	border-color: var(--warning-border);
+}
+.callout-warning .callout-title {
+	color: var(--warning-title);
+}
+
+/* ---------- 手機 ---------- */
 @media (max-width: 600px) {
-	body {
-		font-size: 16px;
-	}
-	h1 {
-		font-size: 1.6rem;
+	:root {
+		--gutter: 20px;
 	}
 	main {
-		padding-top: 1.5rem;
+		padding-top: 32px;
+	}
+	.intro h1 {
+		font-size: 30px;
+	}
+	.post-title,
+	.page-title {
+		font-size: 28px;
+	}
+	.pinned-card {
+		padding: 20px;
+	}
+	.post-nav {
+		grid-template-columns: 1fr;
+	}
+	.post-nav-next {
+		grid-column: auto;
+	}
+	.prose blockquote {
+		padding: 0 16px;
 	}
 }
